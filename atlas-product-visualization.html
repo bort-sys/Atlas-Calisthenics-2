@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATLAS Modular Training Station - Technical Product Visualization</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00ff88;
+            --secondary: #00d4ff;
+            --accent: #ff0055;
+            --dark: #0a0e1a;
+            --darker: #050810;
+            --text: #e8e8e8;
+            --text-dim: #888;
+        }
+
+        body {
+            font-family: 'Roboto Mono', monospace;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 50%, #151830 100%);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .header {
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 2px solid rgba(0, 255, 136, 0.2);
+            background: linear-gradient(180deg, rgba(0, 255, 136, 0.05), transparent);
+        }
+
+        .title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: 0.05em;
+        }
+
+        .subtitle {
+            font-size: clamp(0.9rem, 2vw, 1.2rem);
+            color: var(--text-dim);
+            font-weight: 300;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .view-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .view-btn {
+            padding: 12px 30px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .view-btn:hover {
+            background: var(--primary);
+            color: var(--dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .view-btn.active {
+            background: var(--primary);
+            color: var(--dark);
+        }
+
+        .product-viewer {
+            position: relative;
+            width: 100%;
+            max-width: 1400px;
+            height: 800px;
+            margin: 0 auto 60px;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 255, 136, 0.03), transparent);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .product-canvas {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .product-view {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-view.active {
+            display: flex;
+        }
+
+        /* Isometric Product Illustrations */
+        .iso-product {
+            position: relative;
+            transform-style: preserve-3d;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotateX(-20deg) rotateY(25deg); }
+            50% { transform: translateY(-20px) rotateX(-20deg) rotateY(25deg); }
+        }
+
+        /* Component Styling */
+        .parallettes {
+            position: relative;
+            width: 400px;
+            height: 300px;
+        }
+
+        .p-frame {
+            stroke: var(--primary);
+            stroke-width: 3;
+            fill: none;
+            filter: drop-shadow(0 0 10px rgba(0, 255, 136, 0.5));
+        }
+
+        .p-handle {
+            stroke: #d4a574;
+            stroke-width: 4;
+            fill: #8b6f47;
+        }
+
+        .dip-bars {
+            position: relative;
+            width: 450px;
+            height: 350px;
+        }
+
+        .dimension-line {
+            stroke: var(--secondary);
+            stroke-width: 1;
+            fill: none;
+            stroke-dasharray: 5, 5;
+            animation: dash 20s linear infinite;
+        }
+
+        @keyframes dash {
+            to { stroke-dashoffset: -100; }
+        }
+
+        .dimension-text {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 12px;
+            fill: var(--secondary);
+            font-weight: 500;
+        }
+
+        .callout {
+            position: absolute;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 5px;
+            padding: 10px 15px;
+            font-size: 0.85rem;
+            color: var(--text);
+            backdrop-filter: blur(10px);
+            z-index: 10;
+            max-width: 250px;
+            animation: pulse-callout 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-callout {
+            0%, 100% { border-color: var(--primary); box-shadow: 0 0 10px rgba(0, 255, 136, 0.3); }
+            50% { border-color: var(--secondary); box-shadow: 0 0 20px rgba(0, 212, 255, 0.4); }
+        }
+
+        .callout::before {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 40px;
+            background: var(--primary);
+            top: -40px;
+            left: 10px;
+        }
+
+        .callout-label {
+            font-weight: 500;
+            color: var(--primary);
+            margin-bottom: 3px;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .spec-card {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.05), rgba(0, 212, 255, 0.05));
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 8px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .spec-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 5px 30px rgba(0, 255, 136, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .spec-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .spec-item:last-child {
+            border-bottom: none;
+        }
+
+        .spec-label {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .spec-value {
+            color: var(--text);
+            font-weight: 500;
+            text-align: right;
+        }
+
+        .spec-value.highlight {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .materials-section {
+            margin-top: 60px;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.03), rgba(0, 255, 136, 0.03));
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 10px;
+        }
+
+        .materials-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--secondary);
+            text-align: center;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        .material-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .material-card:hover {
+            border-color: var(--secondary);
+            box-shadow: 0 5px 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .material-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+
+        .material-props {
+            font-size: 0.9rem;
+            line-height: 1.8;
+            color: var(--text);
+        }
+
+        .material-props strong {
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .product-viewer {
+                height: 500px;
+            }
+
+            .specs-grid,
+            .materials-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 class="title">ATLAS MODULAR TRAINING STATION</h1>
+        <p class="subtitle">Professional-Grade Calisthenics Equipment | Technical Specifications</p>
+    </div>
+
+    <div class="container">
+        <!-- View Controls -->
+        <div class="view-controls">
+            <button class="view-btn active" data-view="parallettes">Base Parallettes</button>
+            <button class="view-btn" data-view="dip">Dip Bar Attachment</button>
+            <button class="view-btn" data-view="exploded">Exploded View</button>
+        </div>
+
+        <!-- Product Viewer -->
+        <div class="product-viewer">
+            <div class="product-canvas">
+                <!-- Parallettes View -->
+                <div id="parallettes-view" class="product-view active">
+                    <div class="iso-product">
+                        <svg class="parallettes" viewBox="0 0 400 300">
+                            <!-- Left side frame -->
+                            <path class="p-frame" d="M 80 180 L 80 120 L 100 100 L 100 60" />
+                            <path class="p-frame" d="M 100 60 L 200 60" />
+                            
+                            <!-- Right side frame -->
+                            <path class="p-frame" d="M 320 180 L 320 120 L 300 100 L 300 60" />
+                            <path class="p-frame" d="M 300 60 L 200 60" />
+                            
+                            <!-- Left handle -->
+                            <ellipse class="p-handle" cx="100" cy="60" rx="8" ry="5" />
+                            <rect class="p-handle" x="92" y="60" width="16" height="120" rx="5" />
+                            <ellipse class="p-handle" cx="100" cy="180" rx="8" ry="5" />
+                            
+                            <!-- Right handle -->
+                            <ellipse class="p-handle" cx="300" cy="60" rx="8" ry="5" />
+                            <rect class="p-handle" x="292" y="60" width="16" height="120" rx="5" />
+                            <ellipse class="p-handle" cx="300" cy="180" rx="8" ry="5" />
+                            
+                            <!-- Base -->
+                            <path class="p-frame" d="M 60 220 L 80 180 M 340 220 L 320 180" />
+                            <path class="p-frame" d="M 60 220 L 340 220" />
+                            
+                            <!-- Dimensions -->
+                            <line class="dimension-line" x1="50" y1="60" x2="50" y2="220" />
+                            <text class="dimension-text" x="30" y="140">14"</text>
+                            
+                            <line class="dimension-line" x1="100" y1="40" x2="300" y2="40" />
+                            <text class="dimension-text" x="190" y="35">20"</text>
+                        </svg>
+                        
+                        <div class="callout" style="top: 10%; left: 5%;">
+                            <div class="callout-label">BEECHWOOD HANDLES</div>
+                            40mm dia. | 15" length | Ergonomic grip
+                        </div>
+                        
+                        <div class="callout" style="top: 50%; right: 5%;">
+                            <div class="callout-label">14-GAUGE STEEL</div>
+                            2.0mm wall | 350 lbs capacity
+                        </div>
+                        
+                        <div class="callout" style="bottom: 15%; left: 25%;">
+                            <div class="callout-label">STABILITY BASE</div>
+                            28" wide | Rubberized feet
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dip Bar View -->
+                <div id="dip-view" class="product-view">
+                    <div class="iso-product">
+                        <svg class="dip-bars" viewBox="0 0 450 350">
+                            <!-- Left bar assembly -->
+                            <rect class="p-frame" x="60" y="80" width="20" height="200" rx="3" />
+                            <ellipse class="p-handle" cx="70" cy="80" rx="24" ry="8" />
+                            <rect class="p-handle" x="46" y="80" width="48" height="180" rx="8" />
+                            <ellipse class="p-handle" cx="70" cy="260" rx="24" ry="8" />
+                            
+                            <!-- Right bar assembly -->
+                            <rect class="p-frame" x="370" y="80" width="20" height="200" rx="3" />
+                            <ellipse class="p-handle" cx="380" cy="80" rx="24" ry="8" />
+                            <rect class="p-handle" x="356" y="80" width="48" height="180" rx="8" />
+                            <ellipse class="p-handle" cx="380" cy="260" rx="24" ry="8" />
+                            
+                            <!-- Connection brackets -->
+                            <rect class="p-frame" x="40" y="280" width="60" height="30" rx="4" />
+                            <rect class="p-frame" x="350" y="280" width="60" height="30" rx="4" />
+                            
+                            <!-- Clamps -->
+                            <circle cx="70" cy="295" r="8" fill="var(--accent)" />
+                            <circle cx="380" cy="295" r="8" fill="var(--accent)" />
+                            
+                            <!-- Dimensions -->
+                            <line class="dimension-line" x1="30" y1="80" x2="30" y2="260" />
+                            <text class="dimension-text" x="10" y="170">7"</text>
+                            
+                            <line class="dimension-line" x1="70" y1="50" x2="380" y2="50" />
+                            <text class="dimension-text" x="215" y="45">19"</text>
+                        </svg>
+                        
+                        <div class="callout" style="top: 5%; left: 15%;">
+                            <div class="callout-label">48mm DIP HANDLES</div>
+                            Optimal diameter | Powder-coated steel
+                        </div>
+                        
+                        <div class="callout" style="top: 40%; right: 10%;">
+                            <div class="callout-label">QUICK-LOCK CLAMPS</div>
+                            Tool-free | <10 sec attachment | 2200N force
+                        </div>
+                        
+                        <div class="callout" style="bottom: 10%; left: 30%;">
+                            <div class="callout-label">MODULAR DESIGN</div>
+                            Universal fit | 350 lbs rated
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exploded View -->
+                <div id="exploded-view" class="product-view">
+                    <div class="iso-product" style="animation: none;">
+                        <svg viewBox="0 0 500 400" style="width: 600px; height: 400px;">
+                            <!-- Handle (top) -->
+                            <g transform="translate(250, 30)">
+                                <rect class="p-handle" x="-40" y="0" width="80" height="40" rx="8" />
+                                <text class="dimension-text" x="50" y="20" fill="var(--primary)">HANDLE</text>
+                            </g>
+                            
+                            <!-- Frame upper section -->
+                            <g transform="translate(150, 110)">
+                                <rect class="p-frame" x="0" y="0" width="200" height="50" rx="3" />
+                                <text class="dimension-text" x="210" y="25" fill="var(--primary)">UPPER FRAME</text>
+                            </g>
+                            
+                            <!-- Connection pins -->
+                            <g transform="translate(200, 190)">
+                                <circle cx="0" cy="0" r="8" fill="var(--accent)" />
+                                <circle cx="100" cy="0" r="8" fill="var(--accent)" />
+                                <text class="dimension-text" x="110" y="5" fill="var(--accent)">LOCKING PINS</text>
+                            </g>
+                            
+                            <!-- Frame lower section -->
+                            <g transform="translate(150, 240)">
+                                <rect class="p-frame" x="0" y="0" width="200" height="50" rx="3" />
+                                <text class="dimension-text" x="210" y="25" fill="var(--primary)">LOWER FRAME</text>
+                            </g>
+                            
+                            <!-- Base feet -->
+                            <g transform="translate(100, 330)">
+                                <rect fill="#333" stroke="var(--primary)" x="0" y="0" width="60" height="20" rx="3" />
+                                <rect fill="#333" stroke="var(--primary)" x="240" y="0" width="60" height="20" rx="3" />
+                                <text class="dimension-text" x="320" y="10" fill="var(--primary)">RUBBER FEET</text>
+                            </g>
+                            
+                            <!-- Band anchor points -->
+                            <circle cx="120" cy="280" r="6" fill="var(--secondary)" />
+                            <circle cx="380" cy="280" r="6" fill="var(--secondary)" />
+                            <text class="dimension-text" x="390" y="285" fill="var(--secondary)">BAND ANCHORS</text>
+                            
+                            <!-- Assembly lines -->
+                            <line class="dimension-line" x1="250" y1="70" x2="250" y2="110" stroke="var(--accent)" />
+                            <line class="dimension-line" x1="250" y1="160" x2="250" y2="190" stroke="var(--accent)" />
+                            <line class="dimension-line" x1="250" y1="190" x2="250" y2="240" stroke="var(--accent)" />
+                            <line class="dimension-line" x1="250" y1="290" x2="250" y2="330" stroke="var(--accent)" />
+                        </svg>
+                        
+                        <div class="callout" style="top: 5%; right: 5%;">
+                            <div class="callout-label">MODULAR ASSEMBLY</div>
+                            6 main components | Tool-free setup | Height adjustable
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technical Specifications -->
+        <div class="specs-grid">
+            <div class="spec-card">
+                <div class="spec-title">CORE DIMENSIONS</div>
+                <div class="spec-item">
+                    <span class="spec-label">Overall Height</span>
+                    <span class="spec-value highlight">355mm (14")</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Base Width</span>
+                    <span class="spec-value">710mm (28")</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Base Depth</span>
+                    <span class="spec-value">510mm (20")</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Weight</span>
+                    <span class="spec-value">17 kg (37.5 lbs)</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Weight Capacity</span>
+                    <span class="spec-value highlight">160 kg (350 lbs)</span>
+                </div>
+            </div>
+
+            <div class="spec-card">
+                <div class="spec-title">FRAME CONSTRUCTION</div>
+                <div class="spec-item">
+                    <span class="spec-label">Primary Material</span>
+                    <span class="spec-value">Cold-rolled steel (14-gauge)</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Wall Thickness</span>
+                    <span class="spec-value highlight">2.0mm</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Tubing Dimensions</span>
+                    <span class="spec-value">50mm x 50mm square</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Weld Type</span>
+                    <span class="spec-value">MIG/TIG continuous</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Finish</span>
+                    <span class="spec-value">Powder-coated polyester</span>
+                </div>
+            </div>
+
+            <div class="spec-card">
+                <div class="spec-title">COATING & DURABILITY</div>
+                <div class="spec-item">
+                    <span class="spec-label">Coating Type</span>
+                    <span class="spec-value">Polyester thermosetting</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Thickness</span>
+                    <span class="spec-value">70-85 microns</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Pre-treatment</span>
+                    <span class="spec-value">Zinc phosphate</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Salt Spray Test</span>
+                    <span class="spec-value highlight">750+ hours</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Hardness</span>
+                    <span class="spec-value">3H pencil (ASTM D3363)</span>
+                </div>
+            </div>
+
+            <div class="spec-card">
+                <div class="spec-title">HANDLE SPECIFICATIONS</div>
+                <div class="spec-item">
+                    <span class="spec-label">Material</span>
+                    <span class="spec-value">Beechwood / Steel options</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Diameter</span>
+                    <span class="spec-value highlight">40mm (wood) / 38mm (steel)</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Length (usable)</span>
+                    <span class="spec-value">380mm (15")</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Spacing (center)</span>
+                    <span class="spec-value">510mm (20")</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Wood Finish</span>
+                    <span class="spec-value">Mineral oil / Polyurethane</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Steel Texture</span>
+                    <span class="spec-value">Cross-knurl, 1.2mm peak</span>
+                </div>
+            </div>
+
+            <div class="spec-card">
+                <div class="spec-title">DIP BAR ATTACHMENT</div>
+                <div class="spec-item">
+                    <span class="spec-label">Connection Type</span>
+                    <span class="spec-value highlight">Quick-lock clamp</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Attachment Time</span>
+                    <span class="spec-value"><10 seconds (tool-free)</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Clamping Force</span>
+                    <span class="spec-value">2200N minimum</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Handle Diameter</span>
+                    <span class="spec-value highlight">48mm (1.9")</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Handle Spacing</span>
+                    <span class="spec-value">485mm inside width</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Weight Capacity</span>
+                    <span class="spec-value">350 lbs (matches base)</span>
+                </div>
+            </div>
+
+            <div class="spec-card">
+                <div class="spec-title">RESISTANCE BAND SYSTEM</div>
+                <div class="spec-item">
+                    <span class="spec-label">Anchor Points</span>
+                    <span class="spec-value">4x welded steel loops</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Loop Dimensions</span>
+                    <span class="spec-value">12mm rod, 40mm opening</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Load per Anchor</span>
+                    <span class="spec-value highlight">150 lbs (68 kg)</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Included Bands</span>
+                    <span class="spec-value">3x (Light/Medium/Heavy)</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Band Material</span>
+                    <span class="spec-value">Natural latex / TPE</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Band Dimensions</span>
+                    <span class="spec-value">1200mm x 32mm x 4.5mm</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Materials Section -->
+        <div class="materials-section">
+            <h2 class="materials-title">MATERIAL SPECIFICATIONS & PROPERTIES</h2>
+            <div class="materials-grid">
+                <div class="material-card">
+                    <div class="material-name">Cold-Rolled Steel</div>
+                    <div class="material-props">
+                        <strong>Grade:</strong> ASTM A1008 or equivalent<br>
+                        <strong>Gauge:</strong> 14-gauge (2.0mm wall)<br>
+                        <strong>Tensile Strength:</strong> 380+ MPa<br>
+                        <strong>Yield Strength:</strong> 280+ MPa<br>
+                        <strong>Properties:</strong> Superior surface finish, tight dimensional tolerances, excellent weldability
+                    </div>
+                </div>
+
+                <div class="material-card">
+                    <div class="material-name">Beechwood (Handle Option)</div>
+                    <div class="material-props">
+                        <strong>Species:</strong> European Beech (Fagus sylvatica)<br>
+                        <strong>Moisture Content:</strong> <12% (kiln-dried)<br>
+                        <strong>Density:</strong> 720 kg/m³<br>
+                        <strong>Hardness:</strong> Janka 1,300 lbf<br>
+                        <strong>Properties:</strong> Excellent grip, shock absorption, sustainable sourcing
+                    </div>
+                </div>
+
+                <div class="material-card">
+                    <div class="material-name">Powder Coating</div>
+                    <div class="material-props">
+                        <strong>Type:</strong> Polyester-based thermosetting<br>
+                        <strong>Thickness:</strong> 70-85 microns<br>
+                        <strong>Finish:</strong> Matte (low-gloss)<br>
+                        <strong>Curing:</strong> 190-200°C, 12-15 minutes<br>
+                        <strong>Properties:</strong> UV-resistant, corrosion-proof, impact-resistant
+                    </div>
+                </div>
+
+                <div class="material-card">
+                    <div class="material-name">Rubber Feet</div>
+                    <div class="material-props">
+                        <strong>Material:</strong> TPE or natural rubber<br>
+                        <strong>Shore Hardness:</strong> 65A<br>
+                        <strong>Contact Area:</strong> 80mm x 60mm per foot<br>
+                        <strong>Pattern:</strong> Recessed grip (5mm depth)<br>
+                        <strong>Properties:</strong> Non-slip, UV-resistant, floor-protective
+                    </div>
+                </div>
+
+                <div class="material-card">
+                    <div class="material-name">Resistance Bands</div>
+                    <div class="material-props">
+                        <strong>Material:</strong> 100% natural latex<br>
+                        <strong>Dimensions:</strong> 1200mm x 32mm x 4.5mm<br>
+                        <strong>Resistance Levels:</strong> 10-20 / 25-40 / 50-80 lbs<br>
+                        <strong>Durability:</strong> 1200+ stretch cycles<br>
+                        <strong>Properties:</strong> High elasticity, tear-resistant, latex/TPE options
+                    </div>
+                </div>
+
+                <div class="material-card">
+                    <div class="material-name">Hardware & Fasteners</div>
+                    <div class="material-props">
+                        <strong>Pins:</strong> Chrome-plated steel alloy, 12mm<br>
+                        <strong>Springs:</strong> Music wire, 50,000+ cycles<br>
+                        <strong>Bolts/Screws:</strong> Stainless steel A2-70<br>
+                        <strong>Thread-Lock:</strong> Medium-strength (blue)<br>
+                        <strong>Properties:</strong> Corrosion-resistant, high-cycle fatigue resistance
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // View switching functionality
+        const viewBtns = document.querySelectorAll('.view-btn');
+        const productViews = document.querySelectorAll('.product-view');
+
+        viewBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all buttons and views
+                viewBtns.forEach(b => b.classList.remove('active'));
+                productViews.forEach(v => v.classList.remove('active'));
+
+                // Add active class to clicked button
+                btn.classList.add('active');
+
+                // Show corresponding view
+                const viewName = btn.getAttribute('data-view');
+                document.getElementById(`${viewName}-view`).classList.add('active');
+            });
+        });
+
+        // Add subtle parallax effect to callouts
+        document.addEventListener('mousemove', (e) => {
+            const callouts = document.querySelectorAll('.callout');
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+
+            callouts.forEach((callout, index) => {
+                const speed = (index + 1) * 5;
+                callout.style.transform = `translate(${x * speed}px, ${y * speed}px)`;
+            });
+        });
+    </script>
+</body>
+</html>
